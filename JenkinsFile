@@ -1,24 +1,28 @@
 pipeline {
     agent any
+
     stages {
-        stage ('Checkout'){
+        stage('Checkout') {
             steps {
-                echo 'checkout the code'
+                echo 'Code checked out from GitHub'
             }
         }
+
         stage('Build') {
             steps {
-                echo 'Build the image'
+                echo 'Preparing Playwright execution'
             }
         }
+
         stage('Test') {
             steps {
-                echo 'Execute the test'
+                echo 'Running Playwright tests'
             }
         }
+
         stage('Report') {
             steps {
-                echo 'Generating the test'
+                echo 'Generating test report'
             }
         }
     }
