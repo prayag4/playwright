@@ -1,0 +1,25 @@
+pipeline {
+    agent any
+    stages {
+        stage ('Checkout'){
+            steps {
+                echo 'checkout the code'
+            }
+        }
+        stage('Build') {
+            steps {
+                echo 'Build the image'
+            }
+        }
+        stage('Test') {
+            steps {
+                echo 'Execute the test'
+            }
+        }
+        stage('Report') {
+            steps {
+                echo 'Generating the test'
+            }
+        }
+    }
+}
