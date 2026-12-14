@@ -1,27 +1,22 @@
 pipeline {
     agent any
+
     stages {
         stage('Checkout') {
             steps {
-                echo 'Code checked out from GitHub'
+                echo 'Repository checked out from GitHub'
             }
         }
 
-        stage('Build') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Preparing Playwright execution'
+                sh 'docker build -t playwright-tests:${BUILD_NUMBER} .'
             }
         }
 
-        stage('Test') {
+        stage('Run Playwright Tests') {
             steps {
-                echo 'Running Playwright tests'
-            }
-        }
-
-        stage('Report') {
-            steps {
-                echo 'Generating test report'
+                sh 'docker run --rm -e CI=true playwright-tests:${BUILD_NUMBER}'
             }
         }
     }
