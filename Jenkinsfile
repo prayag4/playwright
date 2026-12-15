@@ -30,7 +30,7 @@ pipeline {
                             sh 'mkdir -p blob-reports/shard-1'
 
                             try{
-                                sh "docker cp ${containerName}:app/blob-reports/. blob-reports/shard-1"
+                                sh "docker cp ${containerName}:/app/blob-report/. blob-reports/shard-1/"
                             }
                             finally{
                                 sh "docker rm ${containerName} || true"
@@ -55,7 +55,7 @@ pipeline {
                             sh 'mkdir -p blob-reports/shard-2'
 
                             try{
-                                sh "docker cp ${containerName}:app/blob-reports/. blob-reports/shard-2"
+                                sh "docker cp ${containerName}:/app/blob-report/. blob-reports/shard-2/"
                             }
                             finally{
                                 sh "docker rm ${containerName} || true"
