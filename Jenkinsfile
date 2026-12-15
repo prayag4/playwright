@@ -98,28 +98,39 @@ pipeline {
             }
         }
 
+
         stage('Merge Playwright Reports') {
             steps {
                 script {
                     def mergeContainer = "pw-shard-1-${BUILD_NUMBER}"
 
-                    // Collect all ZIP files into one directory
+                    // Collect ZIP files from both shards
                     sh '''
                         mkdir -p blob-reports-merge
 
                         find blob-reports -name '*.zip' \
                             -exec cp {} blob-reports-merge/ \\;
-
-                        ls -lh blob-reports-merge
                     '''
 
-                    // Prepare destination inside Shard 1
+                    // Verify ZIP files
+                    sh '''
+                        echo "========== ZIP REPORTS =========="
+                        find blob-reports-merge -type f -ls
+
+                        echo "========== CHECK ZIP FILES =========="
+                        for file in blob-reports-merge/*.zip; do
+                            echo "Checking: $file"
+                            unzip -t "$file"
+                        done
+                    '''
+
+                    // Create destination inside Shard 1
                     sh """
                         docker exec ${mergeContainer} \
                         mkdir -p /app/blob-reports-merge
                     """
 
-                    // Copy both shard ZIP files into Shard 1
+                    // Copy both ZIP files into Shard 1
                     sh """
                         docker cp blob-reports-merge/. \
                         ${mergeContainer}:/app/blob-reports-merge/
@@ -133,27 +144,23 @@ pipeline {
                         ${mergeContainer} \
                         npx playwright merge-reports \
                         --reporter html /app/blob-reports-merge
-
-                        echo "========== SHARD REPORTS =========="
-find blob-reports -type f -ls
-
-echo "========== MERGE DIRECTORY =========="
-find blob-reports-merge -type f -ls
-
-echo "========== ZIP CONTENTS =========="
-for file in blob-reports-merge/*.zip; do
-    echo "Checking: $file"
-    unzip -l "$file"
-done
                     """
 
-                    // Copy final HTML report to Jenkins workspace
+                    // Verify generated report
+                    sh """
+                        docker exec ${mergeContainer} \
+                        ls -lah /app/playwright-report
+                    """
+
+                    // Copy HTML report to Jenkins workspace
                     sh 'mkdir -p playwright-report'
 
                     sh """
                         docker cp ${mergeContainer}:/app/playwright-report/. \
                         playwright-report/
                     """
+
+                    sh 'ls -lah playwright-report'
                 }
             }
         }
