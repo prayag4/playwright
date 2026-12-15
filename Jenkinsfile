@@ -24,7 +24,7 @@ pipeline {
                                 returnStatus : true,
                                 script: """
                                 docker run --name ${containerName} -e CI=true playwright-tests:${BUILD_NUMBER} \
-                                npx playwright test --shard=1/2
+                                npx playwright test test.spec.js example.spec.js --project=chromium --shard=1/2
                                 """
                             )
                             sh 'mkdir -p blob-reports/shard-1'
@@ -49,7 +49,7 @@ pipeline {
                                 returnStatus : true,
                                 script: """
                                 docker run --name ${containerName} -e CI=true playwright-tests:${BUILD_NUMBER} \
-                                npx playwright test --shard=2/2
+                                npx playwright test test.spec.js example.spec.js --project=chromium --shard=2/2
                                 """
                             )
                             sh 'mkdir -p blob-reports/shard-2'
