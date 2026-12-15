@@ -7,6 +7,12 @@ pipeline {
                 echo 'Repository checked out from GitHub'
             }
         }
+        stage('Clean Previous Reports') {
+            steps {
+                sh 'rm -rf blob-reports'
+                sh 'mkdir -p blob-reports'
+            }
+        }
 
         stage('Build Docker Image') {
             steps {
