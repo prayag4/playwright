@@ -133,6 +133,18 @@ pipeline {
                         ${mergeContainer} \
                         npx playwright merge-reports \
                         --reporter html /app/blob-reports-merge
+
+                        echo "========== SHARD REPORTS =========="
+find blob-reports -type f -ls
+
+echo "========== MERGE DIRECTORY =========="
+find blob-reports-merge -type f -ls
+
+echo "========== ZIP CONTENTS =========="
+for file in blob-reports-merge/*.zip; do
+    echo "Checking: $file"
+    unzip -l "$file"
+done
                     """
 
                     // Copy final HTML report to Jenkins workspace
