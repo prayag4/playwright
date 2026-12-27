@@ -92,57 +92,55 @@ spec:
         }
     }
 
-    post {
-        always {
+    
+post {
+    always {
+        container('playwright-shard-1') {
+            sh '''
+                echo "Checking Blob reports..."
 
-            stage('Merge Reports') {
-                container('playwright-shard-1') {
-                    sh '''
-                        echo "Checking Blob reports..."
+                find all-blob-reports \
+                    -type f -name "*.zip" -print || true
 
-                        find all-blob-reports \
-                            -type f -name "*.zip" -print || true
+                echo "Collecting Blob ZIP files..."
 
-                        echo "Collecting Blob ZIP files..."
+                rm -rf all-blob-reports-merge
+                mkdir -p all-blob-reports-merge
 
-                        rm -rf all-blob-reports-merge
-                        mkdir -p all-blob-reports-merge
+                for dir in all-blob-reports/shard-*; do
+                    [ -d "$dir" ] || continue
 
-                        for dir in all-blob-reports/shard-*; do
-                            [ -d "$dir" ] || continue
+                    for file in "$dir"/*.zip; do
+                        [ -f "$file" ] || continue
 
-                            for file in "$dir"/*.zip; do
-                                [ -f "$file" ] || continue
+                        cp "$file" \
+                        "all-blob-reports-merge/$(basename "$dir")-$(basename "$file")"
+                    done
+                done
 
-                                cp "$file" \
-                                "all-blob-reports-merge/$(basename "$dir")-$(basename "$file")"
-                            done
-                        done
+                echo "Collected ZIP files:"
+                ls -lh all-blob-reports-merge/
 
-                        echo "Collected ZIP files:"
-                        ls -lh all-blob-reports-merge/
+                if ls all-blob-reports-merge/*.zip >/dev/null 2>&1; then
 
-                        if ls all-blob-reports-merge/*.zip >/dev/null 2>&1; then
+                    echo "Merging Playwright reports..."
 
-                            echo "Merging Playwright reports..."
+                    PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report \
+                    npx playwright merge-reports \
+                        --reporter html \
+                        all-blob-reports-merge
 
-                            PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report \
-                            npx playwright merge-reports \
-                                --reporter html \
-                                all-blob-reports-merge
+                    echo "Final HTML report:"
+                    ls -lh playwright-report/
 
-                            echo "Final HTML report:"
-                            ls -lh playwright-report/
-
-                        else
-                            echo "No Blob ZIP files found. Cannot merge reports."
-                        fi
-                    '''
-                }
-            }
-
-            archiveArtifacts artifacts: 'playwright-report/**,test-results/**',
-                             allowEmptyArchive: true
+                else
+                    echo "No Blob ZIP files found. Cannot merge reports."
+                fi
+            '''
         }
+
+        archiveArtifacts artifacts: 'playwright-report/**,test-results/**',
+                         allowEmptyArchive: true
     }
+}
 }
