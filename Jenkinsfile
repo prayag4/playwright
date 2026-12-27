@@ -92,7 +92,6 @@ spec:
         }
     }
 
-    
 post {
     always {
         container('playwright-shard-1') {
