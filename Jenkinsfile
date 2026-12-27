@@ -60,10 +60,10 @@ spec:
                             ]) {
                                 sh '''
                                     npx playwright test \
-                                    test.spec.js example.spec.js \
-                                    --project=chromium \
-                                    --shard=1/2 \
-                                    --output=test-results/shard-1
+                                        test.spec.js example.spec.js \
+                                        --project=chromium \
+                                        --shard=1/2 \
+                                        --output=test-results/shard-1
                                 '''
                             }
                         }
@@ -79,10 +79,10 @@ spec:
                             ]) {
                                 sh '''
                                     npx playwright test \
-                                    test.spec.js example.spec.js \
-                                    --project=chromium \
-                                    --shard=2/2 \
-                                    --output=test-results/shard-2
+                                        test.spec.js example.spec.js \
+                                        --project=chromium \
+                                        --shard=2/2 \
+                                        --output=test-results/shard-2
                                 '''
                             }
                         }
@@ -90,32 +90,57 @@ spec:
                 }
             }
         }
+    }
 
-        stage('Merge Reports') {
-            steps {
+    post {
+        always {
+
+            stage('Merge Reports') {
                 container('playwright-shard-1') {
                     sh '''
+                        echo "Checking Blob reports..."
+
+                        find all-blob-reports \
+                            -type f -name "*.zip" -print || true
+
+                        echo "Collecting Blob ZIP files..."
+
+                        rm -rf all-blob-reports-merge
                         mkdir -p all-blob-reports-merge
 
                         for dir in all-blob-reports/shard-*; do
+                            [ -d "$dir" ] || continue
+
                             for file in "$dir"/*.zip; do
                                 [ -f "$file" ] || continue
+
                                 cp "$file" \
                                 "all-blob-reports-merge/$(basename "$dir")-$(basename "$file")"
                             done
                         done
 
-                        npx playwright merge-reports \
-                        --reporter html \
-                        all-blob-reports-merge
+                        echo "Collected ZIP files:"
+                        ls -lh all-blob-reports-merge/
+
+                        if ls all-blob-reports-merge/*.zip >/dev/null 2>&1; then
+
+                            echo "Merging Playwright reports..."
+
+                            PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report \
+                            npx playwright merge-reports \
+                                --reporter html \
+                                all-blob-reports-merge
+
+                            echo "Final HTML report:"
+                            ls -lh playwright-report/
+
+                        else
+                            echo "No Blob ZIP files found. Cannot merge reports."
+                        fi
                     '''
                 }
             }
-        }
-    }
 
-    post {
-        always {
             archiveArtifacts artifacts: 'playwright-report/**,test-results/**',
                              allowEmptyArchive: true
         }
