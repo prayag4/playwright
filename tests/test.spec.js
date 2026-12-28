@@ -3,7 +3,6 @@ import RandomUtility from "../utility/RandomUtility"
 import BasePage from "../pages/BasePage"
 import { verify } from "crypto"
 
-
 let formData = {}
 let objRandomUtility
 test.describe("Verify form journey", () => {
