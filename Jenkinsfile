@@ -95,15 +95,15 @@ pipeline {
                     namespace 'jenkins'
 
                     yaml '''
-apiVersion: v1
-kind: Pod
-spec:
-  containers:
-    - name: playwright
-      image: mcr.microsoft.com/playwright:v1.54.2-noble
-      command: ["cat"]
-      tty: true
-'''
+                        apiVersion: v1
+                        kind: Pod
+                        spec:
+                        containers:
+                            - name: playwright
+                            image: mcr.microsoft.com/playwright:v1.54.2-noble
+                            command: ["cat"]
+                            tty: true
+                        '''
                 }
             }
 
@@ -155,10 +155,12 @@ spec:
 
     post {
         always {
-            archiveArtifacts(
+            node {
+                archiveArtifacts(
                 artifacts: 'playwright-report/**,all-blob-reports-merge/**,test-results/**',
                 allowEmptyArchive: true
-            )
+                )
+            }
         }
     }
 }
