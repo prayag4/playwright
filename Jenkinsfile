@@ -90,22 +90,21 @@ pipeline {
 
         stage('Merge Playwright Reports') {
             agent {
-                kubernetes {
-                    cloud 'minikube'
-                    namespace 'jenkins'
-
-                    yaml '''
-                        apiVersion: v1
-                        kind: Pod
-                        spec:
-                        containers:
-                            - name: playwright
-                            image: mcr.microsoft.com/playwright:v1.54.2-noble
-                            command: ["cat"]
-                            tty: true
-                        '''
-                }
-            }
+    kubernetes {
+        cloud 'minikube'
+        namespace 'jenkins'
+        yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  containers:
+    - name: playwright
+      image: mcr.microsoft.com/playwright:v1.54.2-noble
+      command: ["cat"]
+      tty: true
+'''
+    }
+}
 
             steps {
                 container('playwright') {
@@ -148,18 +147,11 @@ pipeline {
                             fi
                         '''
                     }
-                }
-            }
-        }
-    }
-
-    post {
-        always {
-            node('built-in') {
-                archiveArtifacts(
-                    artifacts: 'playwright-report/**,all-blob-reports-merge/**,test-results/**',
-                    allowEmptyArchive: true
+                    archiveArtifacts(
+                        artifacts: 'playwright-report/**,all-blob-reports-merge/**,test-results/**',
+                        allowEmptyArchive: true
                 )
+                }
             }
         }
     }
