@@ -109,6 +109,7 @@ spec:
             steps {
                 container('playwright') {
                     unstash 'source-code'
+                    sh 'npm ci'
 
                     script {
                         def shardCount = params.SHARD_COUNT.toInteger()
