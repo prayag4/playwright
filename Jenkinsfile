@@ -155,10 +155,10 @@ pipeline {
 
     post {
         always {
-            node {
+            node('built-in') {
                 archiveArtifacts(
-                artifacts: 'playwright-report/**,all-blob-reports-merge/**,test-results/**',
-                allowEmptyArchive: true
+                    artifacts: 'playwright-report/**,all-blob-reports-merge/**,test-results/**',
+                    allowEmptyArchive: true
                 )
             }
         }
